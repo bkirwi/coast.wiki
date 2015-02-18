@@ -1,7 +1,4 @@
-> :warning: **NOTE** :warning: This documentation is a work in progress --
-you may want to check back later.
-
----
+:warning: **WORK IN PROGRESS** :warning:
 
 `coast` does things a little differently than other streaming frameworks.
 
