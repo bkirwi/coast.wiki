@@ -6,13 +6,29 @@ introduction first][kafka-intro].
 
 [kafka-intro]: http://kafka.apache.org/documentation.html#introduction
 
-## Data Streams
+## Topics and Partitions
 
-`coast`'s core abstraction is a **stream**, which is suspiciously similar to a
-Kafka topic: a stream is made up of multiple partitions, each of which contains
-an ordered series of values. Indeed, a typical `coast` job will start by
-streaming data from one or more Kafka topics, and end by writing one or more
-streams into another set of topics.
+`coast` borrows the idea of a 'topic' from Kafka.
+
+Topics make up the public API of a streaming job.
+
+Topics are partitioned.
+
+Topics are strongly typed.
+
+Most jobs start by defining a handful of topics, like this:
+
+```scala
+val Events = Topic[Long, String]("events")
+```
+
+This groups together a topic name -- `"events"` -- together with the key and
+value types. (Here, `Long` is the type of the partition key, while `String` is
+the type of the values.)
+
+## Streams
+
+A 'read-only' / consumer view of a topic is a stream.
 
 Transforming a stream, maintaining local state, merging streams together, shuffling
 messages between partitions -- all of these take one or more streams as input,
@@ -20,8 +36,48 @@ and create a new stream as output. `coast` ensures that these derivative streams
 have the same guarantees as the streams that are read directly from Kafka,
 taking care to preserve ordering and avoid dropping or duplicating messages.
 
-## Dataflow Graphs
+```scala
+val eventStream = Flow.source(Events)
+```
 
-`coast` tracks a map of name bindings that pair up a topic name with the stream
-that's used to populate it.
+It's common to define derivative streams as well.
 
+-   Mapping and filtering:
+  
+    ```scala
+    events.filter { _.isValid }.map { _.user }
+    ```
+
+-   Maintaining local state for each key:
+
+    ```scala
+    events.map { _.actions.size }.sum
+    ```
+
+-   Merging multiple streams together:
+
+    ```scala
+    Flow.merge("events" -> events, "more" -> moreEvents)
+    ```
+
+-   Repartitioning streams by another key:
+
+    ```scala
+    events.groupBy { _.userID }
+    ```
+
+For the full range of operations, see the other page.
+
+## Ordering and Determinism
+
+`coast` 'preserves' the order between events in the stream.
+
+## Flows
+
+```scala
+val copy = Flow.sink(Output) {
+  Flow.source(Input)
+}
+```
+
+Here, `copy` is a `Flow` instance. A Flow just associates stream names to the
