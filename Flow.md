@@ -1,9 +1,3 @@
----
-pagetitle: flow
----
-
-# Flow API
-
 `coast` defines an idiomatic Scala API for defining streaming graphs.
 
 ## Sources and Sinks

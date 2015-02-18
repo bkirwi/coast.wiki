@@ -1,9 +1,3 @@
----
-pagetitle: samza
----
-
-# Samza Backend
-
 Coast can compile its dataflow graphs down to Samza jobs, which can be run
 locally or on the cluster.
 
