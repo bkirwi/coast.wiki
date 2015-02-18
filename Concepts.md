@@ -1,3 +1,8 @@
+> :warning: **NOTE** :warning: This documentation is a work in progress --
+you may want to check back later.
+
+---
+
 `coast` does things a little differently than other streaming frameworks.
 
 `coast`'s data model is patterned closely after Kafka's -- if you're not
