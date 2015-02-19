@@ -1,80 +1,10 @@
-`coast` defines an idiomatic Scala API for defining streaming graphs.
+:warning: **WORK IN PROGRESS** :warning:
 
-## Sources and Sinks
+This page goes into more detail about `coast`'s flow-builder API.
 
-Most jobs start by defining a handful of topics, like this:
+## Streams
 
-```scala
-val Sentences = Topic[Long, String]("sentences")
-```
-
-This groups together a topic -- `"sentences"` -- together with the key and
-value types. (Here, `Long` is the type of the partition key, while `String` is
-the type of the values.)
-
-If you want to use this topic as an input to your job, you can use it as a
-source:
-
-```scala
-val sentenceStream = Flow.source(Sentences)
-```
-
-As the name suggests, `sentenceStream` is a stream of data. `coast` provides a
-bunch of tools for transforming streams and combining them together -- but for
-now, we'll just write this stream immediately to another topic.
-
-```scala
-val OtherSentences = Topic[Long, String]("sentences-copy")
-
-val copy = Flow.sink(OtherSentences) { sentenceStream }
-```
-
-Here, `copy` is a `Flow` instance. A Flow just associates stream names to the
-code that produces them. In our case, we're passing through the data from
-`Sentences` without any changes at all -- so this just defines a
-stream-to-stream copy.
-
-This `Flow` is a complete description of a streaming graph. Typically, you'll
-take this description and hand it off to some other code to interpret. If you
-hand this graph off to GraphViz, for example, you get this:
-
-![A simple copy job](img/Flow.copy-LR.svg)
-
-Or you can pass it to a Samza job runner, and have it execute on the cluster.
-The possibilities are limitless!
-
-## Transforming Streams
-
-Stream instances support many of the convenience methods you know and love from
-the Scala collections API:
-
-```scala
-val transform = Flow.sink(Output) { 
-
-  Flow.source(Input)
-    .filter { _ % 2 == 0 }
-    .map { _.toString() }        
-    .flatMap { _.toSeq }        
-}
-```
-
-Don't hesitate to break your stream transformations into small parts like this;
-it shouldn't affect performance.
-
-You can also merge two streams together into a single stream:
-
-```scala
-val merged = Flow.merge(events, moreEvents)
-```
-
-`merged` now contains all the messages from either `events` or `moreEvents`
-interleaved together. You can also change the partitioning of a stream:
-
-```scala
-val groupedByURL = events.groupBy { _.pageURL }
-```
-
-## Pools and Joins
+## Pools
 
 Sometimes, you don't want a stream of discrete events -- you want a value that
 changes over time. Enter `Pool`. A pool is like a stream with a current value
@@ -102,6 +32,8 @@ There are more interesting ways to create pools. For example, this function
 ```scala
 stream.fold(0) { _ + _ }
 ```
+
+## Joins
 
 ## Composing Data Flows
 
