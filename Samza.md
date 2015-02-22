@@ -11,3 +11,17 @@ significantly.
 > **NB**: Some of the improvements involve changing the serialization and
 > location of data in Kafka, so jobs written against the `Safe` backend might
 > not be forward-compatible.
+
+## Implementation Notes
+
+Minimal amount of data:
+
+- Stateless transform
+  - input offset, output offset
+
+- Stateful transform 
+  - input offset, state offset
+  - state offset, output offset
+
+- Merge / stateless
+  - all input offsets, merge stream offset, output stream offset
