@@ -1,0 +1,1 @@
+Is this documentation incomplete or confusing? Please [open an issue](https://github.com/bkirwi/coast/issues/new)!
