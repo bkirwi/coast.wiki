@@ -1,5 +1,3 @@
-# Overview
-
 `coast` borrows many terms and concepts from Kafka and other streaming
 projects, and introduces some new ideas of its own. In this page, we'll walk
 through some of the most important pieces and look at how they fit together. 
