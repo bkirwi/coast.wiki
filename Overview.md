@@ -14,15 +14,14 @@ consuming the output.
 Of course, your job is not really a black box! With `coast`, you describe the
 way data flows from input to output by defining **streams**. You can create a
 stream my reading data from a topic, by transforming an existing stream, or by
-combining multiple streams together. This basic vocablary is expressive enough
+combining multiple streams together. This basic vocabulary is expressive enough
 to cover a wide variety of stream processing tasks. Once you've described the
 output you want, you can sink it directly to an output topic.
 
-A full stream processing job -- with all its inputs, outputs, and arbitrary
-topology of internal streams -- is represented as a **graph**. A graph is a
-complete description of a streaming job. `coast` includes several utilities
-for testing and visualizing these graphs -- and, of course, executing them on a
-cluster.
+A complete stream processing job -- with all its inputs, outputs, and arbitrary
+topology of internal streams -- is referred to as a **graph**. `coast` includes 
+several utilities for testing and visualizing these graphs -- and, of course, 
+executing them on a cluster.
 
 ## Partitions and Ordering
 
@@ -44,7 +43,7 @@ Most of the basic operations in `coast` are defined 'partitionwise':
 
 Partitioning is very useful for parallelism: different partitions can be
 assigned to different nodes, so processing can scale easily across a cluster.
-By default, processing for each partition happens independantly, but it's easy
+By default, processing for each partition happens independently, but it's easy
 to repartition a stream when you want to bring data from multiple partitions
 together.
 
