@@ -43,3 +43,17 @@ There are a couple of reasons you might want to do this:
   that, when you change the partitioning of the stream, you need to shuffle data
   over the network. If you try to do some stateful processing before naming the
   stream, the compiler will warn you about it.
+
+## Cycles
+
+Most streaming graphs in the wild are 'acyclic' -- messages flow in one direction
+from input to output. This is a good thing! Graphs without cycles have a simpler
+dataflow, so they're often easier to build and understand.
+
+Unfortunately, some streaming problems are inherently cyclic. Suppose you have a stream of pages
+partitioned by URL, and you want to run a continuous page-rank calculation over the
+stream: updating the rank for one page might also change the rank of all the pages
+it links to, so the output of one partition's calculation is the
+input for another. A lot of calculations that have an *iterative* structure when run
+in batch have a cyclic *structure* when translated to the streaming world, so
+handling cycles is an important task for a streaming framework.
