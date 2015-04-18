@@ -48,7 +48,7 @@ There are a couple of reasons you might want to do this:
 
 Most streaming graphs in the wild are 'acyclic' -- messages flow in one direction
 from input to output. This is a good thing! Graphs without cycles have a simpler
-dataflow, so they're often easier to build and understand.
+data flow, so they're often easier to build and understand.
 
 Unfortunately, some streaming problems are inherently cyclic. Suppose you have a stream of pages
 partitioned by URL, and you want to run a continuous page-rank calculation over the
@@ -57,3 +57,18 @@ it links to, so the output of one partition's calculation is the
 input for another. A lot of calculations that have an *iterative* structure when run
 in batch have a cyclic *structure* when translated to the streaming world, so
 handling cycles is an important task for a streaming framework.
+
+In a `coast` job, you introduce a cycle like this:
+
+```scala
+val cyclicFlow = Flow.cycle[KeyType, MessageType]("stream-name") { cyclicStream =>
+  // stream definition goes here
+}
+```
+
+This looks like a regular stream definition, with a few key differences:
+
+- The `cyclicStream` is passed in as a parameter, so you can use it as part of the
+  stream's definition. (Sound self-referential? That's the cycle!)
+- You have to write the key and value types explicitly... there's not enough context
+  for the compiler to infer it.
