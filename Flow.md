@@ -1,6 +1,10 @@
-The `TwitterReach` example covers most of what you need to get started writing
-your own jobs. This page goes into detail on some of the less obvious parts of
-the API.
+This page covers the Scala API used to build up a streaming graph from scratch.
+
+## Learning by Example
+
+At the moment, the best way to learn the basics is to read through the [Twitter Reach example][twitter-reach]: it reviews everything from defining topics to implementing streaming joins.
+
+[twitter-reach]: https://github.com/bkirwi/coast/blob/master/core/src/main/scala/com/monovore/example/coast/TwitterReach.scala
 
 ## Partitioning and Serialization
 
