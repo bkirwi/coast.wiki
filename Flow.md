@@ -8,9 +8,15 @@ implementing streaming joins.
 
 [twitter-reach]: https://github.com/bkirwi/coast/blob/master/core/src/main/scala/com/monovore/example/coast/TwitterReach.scala
 
+This page collects a little extra information:
+we'll go into more detail on some finer points of the API,
+and look at some unusual features.
+
 ## Partitioning and Serialization
 
-In the `wire` package, `coast` introduces a couple of typeclasses:
+In the `wire` package, 
+`coast` defines a couple abstractions
+that allow you to configure serialization and partitioning on a per-type basis.
 
 - `BinaryFormat`: This provides a basic serialization interface. `coast`
   requires an implementation of this anywhere data is getting sent over the
@@ -18,17 +24,16 @@ In the `wire` package, `coast` introduces a couple of typeclasses:
 
 - `Partitioner`: This is used to assign a 'logical' partition (indexed by an
   arbitrary key) to a 'physical' partition (indexed by a small integer). This is
-  very similar to Kafka's partitioning interface. This is only required for
-  keys, and only when writing to Kafka.
+  very similar to Kafka's partitioning interface.
 
-The compiler will warn you if you're missing an instance.
+
 
 ## Named Streams and Pools
 
 In the flow API, you can give a specific name to a stream:
 
 ```scala
-named <- Flow.stream("stream-name") { 
+val namedStream = Flow.stream("stream-name") { 
   // stream definition
 }
 ```
@@ -58,13 +63,13 @@ data flow, so they're often easier to build and understand.
 
 Unfortunately, some streaming problems are inherently cyclic. Suppose you have a stream of pages
 partitioned by URL, and you want to run a continuous page-rank calculation over the
-stream: updating the rank for one page might also change the rank of all the pages
+stream; updating the rank for one page may change the rank of all the pages
 it links to, so the output of one partition's calculation is the
 input for another. A lot of calculations that have an *iterative* structure when run
 in batch have a cyclic *structure* when translated to the streaming world, so
 handling cycles is an important task for a streaming framework.
 
-In a `coast` job, you introduce a cycle like this:
+You introduce a cycle like this:
 
 ```scala
 val cyclicFlow = Flow.cycle[Key, Message]("stream-name") { cyclicStream =>
@@ -72,9 +77,10 @@ val cyclicFlow = Flow.cycle[Key, Message]("stream-name") { cyclicStream =>
 }
 ```
 
-This looks like a regular stream definition, with a few key differences:
+This looks like a regular stream definition, but there are a few key differences:
 
 - The `cyclicStream` is passed in as a parameter, so you can use it as part of the
   stream's definition. (Sound self-referential? That's the cycle!)
+
 - You have to write the key and value types explicitly... there's not enough context
-  for the compiler to infer it.
+  here for the compiler to infer it.
