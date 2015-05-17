@@ -2,7 +2,9 @@ This page covers the Scala API used to build up a streaming graph from scratch.
 
 ## Learning by Example
 
-At the moment, the best way to learn the basics is to read through the [Twitter Reach example][twitter-reach]: it reviews everything from defining topics to implementing streaming joins.
+At the moment, the best way to learn the basics is to read through the [Twitter
+Reach example][twitter-reach]: it reviews everything from defining topics to
+implementing streaming joins.
 
 [twitter-reach]: https://github.com/bkirwi/coast/blob/master/core/src/main/scala/com/monovore/example/coast/TwitterReach.scala
 
@@ -65,7 +67,7 @@ handling cycles is an important task for a streaming framework.
 In a `coast` job, you introduce a cycle like this:
 
 ```scala
-val cyclicFlow = Flow.cycle[KeyType, MessageType]("stream-name") { cyclicStream =>
+val cyclicFlow = Flow.cycle[Key, Message]("stream-name") { cyclicStream =>
   // stream definition goes here
 }
 ```
