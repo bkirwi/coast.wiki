@@ -4,9 +4,7 @@ locally or on the cluster.
 ## Overview
 
 `coast` leverages a lot of Samza's infrastructure, from its deployment model to
-its state management approach. We'll touch briefly on a few key points of Samza's
-design here -- if anything is unfamiliar, you'll want to follow the links through
-to Samza's documentation.
+its state management approach.
 
 Samza's job definitions are configuration-based: a single config file specifies
 all the classes and metadata necessary to run the job.
@@ -22,14 +20,14 @@ and a Kafka commit log is used for persistence.
 
 ## Backends
 
-There are currently two distinct Samza backends,
-aimed at somewhat different use cases.
+There are currently two distinct Samza backends: `SimpleBackend` and `SafeBackend`.
+
 `SimpleBackend` provides the most direct mapping between `coast`'s streaming model and Samza's primitives.
 This gives you roughly the same flexibility and performance as a raw Samza job,
 along with the same guarantees --
 in particular, 
 message sends and state updates may happen more than once,
-and a restarted task may see an inconsistent message ordering.
+and a restarted task may see an different message ordering.
 If you're already happy with Samza's reliability story,
 this backend might be a good choice.
 
@@ -38,15 +36,12 @@ it supports exactly-once state updates and message publishing,
 even in the presence of failure.
 This requires tracking some extra metadata and taking particular care with message ordering,
 which does have a small performance cost.
-
-> **NB:** The 'safe' backend is relatively new --
-> it depends on some new features in Samza 0.9 --
-> and the current version has a couple extra limitations:
-> Kafka is the only supported system,
-> and all topics are expected to have the same number of partitions.
-> These issues should be resolved in the next release.
-
-These 
+The 'safe' backend is also relatively new --
+it depends on some new features in Samza 0.9 --
+and the current version has a couple extra limitations:
+Kafka is the only supported system,
+and all topics are expected to have the same number of partitions.
+These issues should be resolved in the next release.
 
 ## Configuration
 
@@ -56,13 +51,11 @@ of its own:
 - `coast.system.name`: At the moment, `coast` expects all inputs and outputs to
   be part of the same Samza 'system'. The default value is `kafka`.
 
-- `coast.default.stores.*`: `coast` may generate multiple storage instances per Samza job,
-  one for every join or stateful transformation. These config keys are used to set the
-  default configuration for each 
-
-You probably want to specify a
-  storage factory here -- the in-memory store or the RocksDB backed storage are
-  both good choices.
+- `coast.default.stores.*`: If your streaming graph maintains state,
+  `coast` will generate a job that uses Samza's key-value storage.
+  These keys define the default configuration for those stores:
+  for example `coast.default.stores.factory=MyFactory` sets the `StorageFactory`
+  for each store to `MyFactory`.
 
 ## `SamzaApp`
 
@@ -70,6 +63,8 @@ You probably want to specify a
 command-line interface.
 
 ```scala
+package org.example
+
 object MyApp extends SamzaApp(backend = SimpleBackend) {
 
   val graph = ??? // coast graph goes here
@@ -80,16 +75,23 @@ object MyApp extends SamzaApp(backend = SimpleBackend) {
 The resulting application can be run with the usual Samza class runner:
 
 ```bash
-bin/run-class.sh org.whatever.MyApp <command> <arguments>
+bin/run-class.sh org.example.MyApp <command> <arguments>
 ```
 
 Supported commands include:
 
--   `run`: Runs the job on the cluster. 
+-   `run`: Runs the streaming graph on the cluster. 
 
     ```bash
-    bin/run-class.sh org.whatever.MyApp run --config-file config/base-config.properties
+    bin/run-class.sh org.example.MyApp run --config-file config/base-config.properties
     ```
+
+    Like most others, this command needs the base configuration for the job.
+    You can specify this using the same options as the standard Samza job runner,
+    including the path, config parser, and any config transformers.
+
+    By default, this launches all the Samza jobs that make up the graph.
+    To run a subset of the jobs, use the `--job <job-name>` option.
 
 -   `gen-config`: Instead of running the jobs directly, this command writes the generated configs
     back out to a file. The generated files define 'vanilla' Samza jobs: each generated file is
@@ -98,15 +100,19 @@ Supported commands include:
     bit more flexible -- for example, you might run the config-generation step on a build server
     but use an existing Samza deployment process to execute each job on the cluster.
 
+    ```bash
+    bin/run-class.sh org.example.MyApp gen-config --config-file config/base-config.properties \
+      --target-directory target/config
+    ```
+
 -   `print-dot`: Print out a description of the graph in GraphViz's `dot` format. By default, this
     writes to standard out, but it's often more useful to write it to a file:
 
     ```bash
-    bin/run-class.sh org.whatever.MyApp print-dot --to-file /tmp/my-app.dot && dot -Tjpg /tmp/my-app.dot
+    bin/run-class.sh org.example.MyApp print-dot --to-file /tmp/my-app.dot && dot -Tjpg /tmp/my-app.dot
     ```
 
 -   `info`: Lists a bunch of information about the job: inputs, outputs, and changelogs, as well
     as the merge and checkpoint streams for the 'safe' backend. This information may be useful if you
     configure your Kafka topics manually -- you can confirm that all the listed topics exist and have
     the proper settings before launching the job for the first time.
- 
