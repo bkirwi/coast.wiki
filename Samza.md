@@ -13,10 +13,16 @@ each of which defines an independent Samza job.
 You can write these configs back out to the file system,
 to take advantage of the normal Samza deployment flow... 
 or just run them immediately to launch the whole data flow graph on the cluster.
-
-The generated jobs use Samza's usual approach to state management:
-state can be stored in any of Samza's `KeyValueStore`s,
+The generated jobs use Samza's usual approach to maintaining state:
+data can be stored in any of Samza's `KeyValueStore`s,
 and a Kafka commit log is used for persistence.
+
+To get a sense of how this looks in practice,
+check out [this fork of the hello-samza project][hello-samza] --
+it adapts the standard Samza example project to include a couple of `coast` apps,
+and deals with concerns like multi-job graphs, serialization, and stateful aggregations. 
+
+[hello-samza]: https://github.com/bkirwi/samza-hello-samza
 
 ## Backends
 
